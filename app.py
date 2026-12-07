@@ -39,7 +39,7 @@ def get_groq_client():
 # Groq call helper
 # ---------------------------------------------------------------------------
 # Default Groq model (free-tier friendly). Change if you want a different model.
-GROQ_MODEL = "llama-3.1-8b-instant"
+GROQ_MODEL = "openai/gpt-oss-20b"
 
 
 def call_groq(client, messages, temperature=0.3, max_tokens=300):
