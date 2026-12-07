@@ -38,6 +38,10 @@ def get_groq_client():
 # ---------------------------------------------------------------------------
 # Groq call helper
 # ---------------------------------------------------------------------------
+# Default Groq model (free-tier friendly). Change if you want a different model.
+GROQ_MODEL = "llama-3.1-8b-instant"
+
+
 def call_groq(client, messages, temperature=0.3, max_tokens=300):
     """Call the Groq chat completions API and return the trimmed text.
 
@@ -45,7 +49,7 @@ def call_groq(client, messages, temperature=0.3, max_tokens=300):
     """
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model=GROQ_MODEL,
             messages=messages,
             temperature=temperature,
             max_tokens=max_tokens,
