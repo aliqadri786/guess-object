@@ -54,7 +54,21 @@ def call_groq(client, messages, temperature=0.3, max_tokens=300):
             temperature=temperature,
             max_tokens=max_tokens,
         )
-        return response.choices[0].message.content.strip()
+        message = response.choices[0].message
+        content = getattr(message, "content", None)
+        if content and content.strip():
+            return content.strip()
+
+        # Some models may place text in a reasoning field; use it as a fallback.
+        reasoning = getattr(message, "reasoning", None) or getattr(
+            message, "reasoning_content", None
+        )
+        if reasoning and isinstance(reasoning, str) and reasoning.strip():
+            # Take the last non-empty line as a best-effort answer.
+            lines = [ln.strip() for ln in reasoning.strip().splitlines() if ln.strip()]
+            if lines:
+                return lines[-1]
+        return None
     except Exception as e:
         st.error(f"Groq API call failed: {e}")
         return None
@@ -271,8 +285,8 @@ def render_ai_guesses_mode(client):
     if st.session_state.pending_question is None:
         with st.spinner("The AI is thinking..."):
             q = get_next_question(client, st.session_state.history)
-        if q is None:
-            # call_groq already displayed the error; stop rendering this mode.
+        if not q:
+            st.error("The AI did not return a question. Please try **New Game** (or check the model/API).")
             return
         st.session_state.pending_question = q
 
